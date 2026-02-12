@@ -46,6 +46,20 @@
 #define DEVICE_NAME                          "AdaDFU"                                                /**< Name of device. Will be included in the advertising data. */
 #endif
 
+/*------------------------------------------------------------------*/
+/* Custom DFU name from app via noinit RAM
+ * The app writes the PanId to a fixed RAM address before resetting
+ * into DFU mode. The bootloader reads it here and constructs
+ * "<panid>_DFU" as the BLE advertisement name.
+ *------------------------------------------------------------------*/
+#define DFU_CUSTOM_NAME_MAGIC  0x44465543   /* "DFUC" */
+#define DFU_CUSTOM_NAME_ADDR   0x20007F60   /* Fixed RAM below DBL_RESET */
+
+typedef struct {
+    uint32_t magic;
+    char     panid[12];
+} DfuCustomName_t;
+
 #define MIN_CONN_INTERVAL                    (uint16_t)(MSEC_TO_UNITS(15, UNIT_1_25_MS))             /**< Minimum acceptable connection interval (11.25 milliseconds). */
 #define MAX_CONN_INTERVAL                    (uint16_t)(MSEC_TO_UNITS(30, UNIT_1_25_MS))             /**< Maximum acceptable connection interval (15 milliseconds). */
 #define SLAVE_LATENCY                        4                                                       /**< Slave latency. */
@@ -684,8 +698,28 @@ static void advertising_init(ble_data_t* adv_data, uint8_t adv_flags)
   ble_uuid_t    service_uuid = { .uuid = BLE_DFU_SERVICE_UUID, .type = m_dfu.uuid_type };
   sd_ble_uuid_encode(&service_uuid, &len, uuid128);
 
+  // --- Custom DFU name from app via noinit RAM ---
+  volatile DfuCustomName_t* custom = (volatile DfuCustomName_t*) DFU_CUSTOM_NAME_ADDR;
+  const char* device_name = DEVICE_NAME;  // default fallback "AdaDFU"
+  char dfu_name[20];
+
+  if (custom->magic == DFU_CUSTOM_NAME_MAGIC) {
+    // Copy PanId safely
+    char panid_buf[12];
+    memcpy(panid_buf, (const char*) custom->panid, sizeof(panid_buf));
+    panid_buf[sizeof(panid_buf) - 1] = '\0';
+
+    // Build "<panid>_DFU" (e.g., "12345_DFU")
+    snprintf(dfu_name, sizeof(dfu_name), "%s_DFU", panid_buf);
+    device_name = dfu_name;
+
+    // Invalidate so power-cycle falls back to default
+    custom->magic = 0;
+  }
+  // --- End custom DFU name ---
+
   advertising_add(adv_data, BLE_GAP_AD_TYPE_FLAGS, &adv_flags, 1);
-  advertising_add(adv_data, BLE_GAP_AD_TYPE_COMPLETE_LOCAL_NAME, DEVICE_NAME, strlen(DEVICE_NAME));
+  advertising_add(adv_data, BLE_GAP_AD_TYPE_COMPLETE_LOCAL_NAME, device_name, strlen(device_name));
   advertising_add(adv_data, BLE_GAP_AD_TYPE_128BIT_SERVICE_UUID_MORE_AVAILABLE, uuid128, 16);
 }
 
