@@ -53,7 +53,12 @@
 
 //------------- Class enabled -------------//
 #define CFG_TUD_CDC                 1
-#if !defined(SIGNED_FW) || defined(FORCE_UF2)
+
+// USB Mass Storage Class (UF2 drag-and-drop) is enabled unless:
+//   - SIGNED_FW is defined (signed firmware mode disables UF2), or
+//   - DISABLE_UF2 is defined (board opts out of UF2 without enabling signing)
+// FORCE_UF2 overrides both and re-enables MSC regardless.
+#if (!defined(SIGNED_FW) && !defined(DISABLE_UF2)) || defined(FORCE_UF2)
 #define CFG_TUD_MSC                 1
 #endif
 
