@@ -33,7 +33,7 @@ enum {
     STRID_MSC
 };
 
-#if !defined(SIGNED_FW) || defined(FORCE_UF2)
+#if CFG_TUD_MSC
 // CDC + MSC or CDC only mode
 static bool _cdc_only = false;
 #endif

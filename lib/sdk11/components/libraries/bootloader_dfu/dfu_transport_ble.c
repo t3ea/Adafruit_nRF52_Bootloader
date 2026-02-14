@@ -43,7 +43,7 @@
 
 // limit of 8 chars
 #ifndef DEVICE_NAME
-#define DEVICE_NAME                          "AdaDFU"                                                /**< Name of device. Will be included in the advertising data. */
+#define DEVICE_NAME                          "T200DFU"                                                /**< Name of device. Will be included in the advertising data. */
 #endif
 
 /*------------------------------------------------------------------*/
@@ -710,7 +710,7 @@ static void advertising_init(ble_data_t* adv_data, uint8_t adv_flags)
     panid_buf[sizeof(panid_buf) - 1] = '\0';
 
     // Build "<panid>_DFU" (e.g., "12345_DFU")
-    snprintf(dfu_name, sizeof(dfu_name), "%s_DFU", panid_buf);
+    snprintf(dfu_name, sizeof(dfu_name), "1%s_DFU", panid_buf);
     device_name = dfu_name;
 
     // Invalidate so power-cycle falls back to default
