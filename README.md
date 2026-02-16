@@ -4,6 +4,11 @@ cd c:\Users\t3ea\Documents\github\gds\bootloader
 
 make BOARD=gds_t200_r4 CROSS_COMPILE=C:/Users/t3ea/.platformio/packages/toolchain-gccarmnoneeabi/bin/arm-none-eabi- all
 
+
+clean and Build the bootloader
+Remove-Item -Recurse -Force _build/build-gds_t200_r4; & "C:\Program Files (x86)\GnuWin32\bin\make.exe" BOARD=gds_t200_r4 "CROSS_COMPILE=C:/Users/t3ea/.platformio/packages/toolchain-gccarmnoneeabi/bin/arm-none-eabi-" all
+
+
 # Adafruit nRF52 Bootloader
 
 [![Build Status](https://github.com/adafruit/Adafruit_nRF52_Bootloader/workflows/Build/badge.svg)](https://github.com/adafruit/Adafruit_nRF52_Bootloader/actions)
